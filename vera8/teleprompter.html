@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VERA-8 Teleprompter</title>
+<style>
+:root{--fs:56px;--bg:#0b0f17;--fg:#f4f4f4;--acc:#ffb000}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#view{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#text{position:absolute;left:0;right:0;padding:0 7vw;font-size:var(--fs);line-height:1.45;font-weight:600;will-change:transform}
+#text.mirror{transform-origin:center}
+.sec{margin:0 0 1.2em}
+.mark{display:block;font-size:.42em;letter-spacing:.08em;text-transform:uppercase;color:#111;background:var(--acc);padding:.35em .7em;border-radius:.3em;margin:0 0 .6em;font-weight:800}
+.pause{display:block;font-size:.4em;color:var(--acc);margin-top:.5em;font-weight:700}
+#line{position:fixed;left:0;right:0;top:33%;height:0;border-top:3px solid rgba(255,176,0,.75);pointer-events:none;z-index:5}
+#line:before,#line:after{content:"";position:absolute;top:-14px;border:12px solid transparent}
+#line:before{left:0;border-left-color:var(--acc)}#line:after{right:0;border-right-color:var(--acc)}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(20,24,34,.94);padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;transition:opacity .3s}
+#bar.hide{opacity:0;pointer-events:none}
+#bar button{font:inherit;font-weight:700;padding:10px 14px;border:0;border-radius:8px;background:#2b3345;color:#fff;min-width:44px}
+#bar button.on{background:var(--acc);color:#111}
+#bar label{display:flex;align-items:center;gap:6px}
+#bar input[type=range]{width:120px}
+#cd{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:30vmin;font-weight:900;color:var(--acc);background:rgba(0,0,0,.6);z-index:20}
+#hint{position:fixed;top:8px;right:10px;font-size:13px;opacity:.5;z-index:6}
+</style></head><body>
+<div id="view"><div id="text"></div></div>
+<div id="line"></div><div id="cd"></div><div id="hint">Leertaste/Tippen: Start/Pause · ↑↓ Tempo</div>
+<div id="bar">
+ <button id="play">▶ Start</button><button id="reset">⏮ Anfang</button><button id="mir">Spiegeln</button>
+ <label>Tempo <input id="spd" type="range" min="10" max="200" value="60"><span id="spdv">60</span></label>
+ <label>Schrift <input id="fs" type="range" min="24" max="140" value="56"><span id="fsv">56</span></label>
+ <button id="hidebar">Leiste ausblenden</button>
+</div>
+<script>
+var S=[{"t": "Begrüßung", "x": "Guten Tag und herzlich willkommen zu VERA-8 kompakt. In den nächsten vier Minuten erfahren Sie, was in Klasse 8 am Gymnasium auf Ihr Kind zukommt: worum es bei VERA-8 geht, wann getestet wird, was in den einzelnen Fächern drankommt und was Sie mit den Ergebnissen anfangen können."}, {"t": "Was ist VERA-8?", "x": "VERA-8 ist eine landesweite Vergleichsarbeit in der Jahrgangsstufe 8. Sie wird in Nordrhein-Westfalen an allen Schulformen geschrieben, also auch am Gymnasium. Geprüft werden Kompetenzen nach den Bildungsstandards, also das, was Schülerinnen und Schüler in einem Fach können sollen. Ganz wichtig für Sie: Es gibt keine Note. Die Rückmeldung kommt als Kompetenzstufe. VERA-8 zeigt also einen Lernstand und ist keine Klassenarbeit."}, {"t": "Der Termin", "x": "Wann ist es so weit? Das Testfenster für 2027 läuft vom 17. Februar bis zum 10. März 2027. Innerhalb dieses Zeitraums legt jede Schule ihren Testtag selbst fest. Den genauen Termin erfahren Sie also von der Schule Ihres Kindes. Merken Sie sich am besten schon jetzt den Zeitraum vor, damit der Testtag nicht überraschend kommt."}, {"t": "Deutsch", "x": "Im Fach Deutsch ist 2027 der Bereich Lesen Pflicht. Auf Papier kommt Orthographie dazu, also die Rechtschreibung. Wird am Computer getestet, wählt jede Klasse zusätzlich einen weiteren Bereich: Orthographie, Zuhören oder Sprache und Sprachgebrauch untersuchen."}, {"t": "Mathematik", "x": "In Mathematik gibt es 2027 ein Basismodul mit allen Leitideen. Auf Papier kommt das Modul Daten und Zufall dazu. Am Computer wählt jede Klasse ein zweites Modul: Daten und Zufall, Messen oder Funktionaler Zusammenhang."}, {"t": "Englisch / Französisch", "x": "In der Fremdsprache, also Englisch oder Französisch, werden 2027 Leseverstehen und Hörverstehen geprüft. Nach dem Stand von 2026 dauert der Test 90 Minuten, inklusive etwa zehn Minuten Einführung und Pausen. Französisch wird in Klasse 8 geschrieben, wenn Ihr Kind Französisch ab Klasse 5 lernt. Hat es Französisch ab Klasse 7, ist die Teilnahme in Klasse 9 freiwillig."}, {"t": "Computer oder Papier?", "x": "Computer oder Papier? Für 2027 entscheidet die Schule selbst, ob vollständig auf Papier oder vollständig am Computer getestet wird. Diese Entscheidung gilt für alle Klassen gemeinsam. Am Computer haben die Klassen in Deutsch und Mathematik etwas mehr Auswahl bei den Modulen, auf Papier sind die Module fest vorgegeben."}, {"t": "Die Ergebnisse", "x": "Und die Ergebnisse? Die Lehrkräfte sehen direkt nach der Dateneingabe, wie oft jede Aufgabe gelöst wurde. Die Kompetenzstufen und den Landesvergleich gibt es etwa sechs bis acht Wochen nach Ende der Dateneingabe, meist im Mai. Sie als Eltern bekommen eine Rückmeldung von der Schule. Sprechen Sie mit Ihrem Kind darüber, was schon gut klappt und wo es noch Unterstützung braucht. Die zusammengefassten Ergebnisse stehen außerdem im Schuldatenblatt der Schule und sind Grundlage für Gespräche mit der Schulaufsicht. Übrigens: Schülerinnen und Schüler in der Deutschförderung nehmen an VERA-8 nicht teil."}, {"t": "Tipps", "x": "Und wie bereitet man sich vor? Das Landesinstitut sagt ganz klar: Kurzfristiges Üben bringt wenig. Sinnvoll ist es aber, das Format kennenzulernen. Dafür gibt es Beispielaufgaben im Internet unter iqb Punkt hu minus berlin Punkt de, Schrägstrich vera, Schrägstrich aufgaben. So weiß Ihr Kind vorher, wie die Aufgaben aussehen."}, {"t": "Verabschiedung", "x": "Das war VERA-8 kompakt. Noch einmal kurz zusammengefasst: Es gibt keine Note, das Testfenster läuft vom 17. Februar bis zum 10. März 2027, und die Rückmeldung kommt meist im Mai. Bei Fragen wenden Sie sich bitte an die Schule Ihres Kindes. Vielen Dank fürs Zuschauen und auf Wiedersehen."}];
+var T=document.getElementById('text'),V=document.getElementById('view');
+T.innerHTML=S.map(function(s,i){return '<div class="sec"><span class="mark">'+(i+1)+' / '+S.length+' · '+s.t+'</span>'+s.x+(i<S.length-1?'<span class="pause">— 1 Sekunde Pause —</span>':'')+'</div>'}).join('')+'<div style="height:70vh"></div>';
+var y=0,run=false,spd=60,mir=false,last=0,cdT=null;
+function top0(){return innerHeight*0.33}
+function draw(){T.style.transform='translateY('+(top0()-y)+'px)'+(mir?' scaleX(-1)':'')}
+function loop(ts){if(run){var dt=last?(ts-last)/1000:0;y+=spd*dt*(parseFloat(getComputedStyle(T).fontSize)/56);var max=T.scrollHeight-innerHeight*0.4;if(y>max){y=max;stop()}draw()}last=ts;requestAnimationFrame(loop)}
+function start(){if(run||cdT)return;var n=3,c=document.getElementById('cd');c.style.display='flex';c.textContent=n;cdT=setInterval(function(){n--;if(n<=0){clearInterval(cdT);cdT=null;c.style.display='none';run=true;last=0;upd()}else c.textContent=n},1000)}
+function stop(){run=false;if(cdT){clearInterval(cdT);cdT=null;document.getElementById('cd').style.display='none'}upd()}
+function toggle(){run||cdT?stop():start()}
+function upd(){var b=document.getElementById('play');b.textContent=run?'❚❚ Pause':'▶ Start';b.className=run?'on':''}
+function setSpd(v){spd=Math.max(10,Math.min(200,v));document.getElementById('spd').value=spd;document.getElementById('spdv').textContent=Math.round(spd)}
+function setFs(v){document.documentElement.style.setProperty('--fs',v+'px');document.getElementById('fsv').textContent=v;draw()}
+document.getElementById('play').onclick=function(e){e.stopPropagation();toggle()};
+document.getElementById('reset').onclick=function(e){e.stopPropagation();stop();y=0;draw()};
+document.getElementById('mir').onclick=function(e){e.stopPropagation();mir=!mir;this.className=mir?'on':'';draw()};
+document.getElementById('spd').oninput=function(){setSpd(+this.value)};
+document.getElementById('fs').oninput=function(){setFs(+this.value)};
+document.getElementById('hidebar').onclick=function(e){e.stopPropagation();document.getElementById('bar').classList.add('hide')};
+document.getElementById('bar').addEventListener('click',function(e){e.stopPropagation()});
+V.addEventListener('click',function(){var b=document.getElementById('bar');if(b.classList.contains('hide')){b.classList.remove('hide');return}toggle()});
+var ty=null;V.addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});
+V.addEventListener('touchmove',function(e){if(ty!==null&&!run){y+=ty-e.touches[0].clientY;y=Math.max(0,y);ty=e.touches[0].clientY;draw()}},{passive:true});
+V.addEventListener('wheel',function(e){y=Math.max(0,y+e.deltaY);draw()},{passive:true});
+document.addEventListener('keydown',function(e){if(e.code==='Space'){e.preventDefault();toggle()}else if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();setSpd(spd+10)}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();setSpd(spd-10)}else if(e.key==='Home'){stop();y=0;draw()}else if(e.key==='m'){document.getElementById('mir').click()}});
+addEventListener('resize',draw);draw();requestAnimationFrame(loop);
+</script></body></html>

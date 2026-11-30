@@ -1,0 +1,27 @@
+VERA-8 kompakt – Nachweise und Lizenzen
+=======================================
+
+Bild- und Videomaterial
+- Es wurden KEINE Stockvideos oder Stockfotos verwendet (kein Pexels-/Pixabay-API-Key vorhanden).
+- Alle Grafiken, Illustrationen (Schreibtisch, Laptop, Bücher), Icons, Animationen, Intro und Abspann
+  wurden für dieses Video selbst per Programm (Python/Pillow, ffmpeg) erzeugt. Keine KI-Bilder von Personen.
+
+Ton
+- Hintergrundmusik und Intro-Stinger: selbst per Programm synthetisiert (Python/NumPy). Keine geschützte Musik.
+- Sprecher: eigene Aufnahme.
+
+Schriften
+- Liberation Sans (SIL Open Font License 1.1).
+
+Inhaltliche Quellen (abgerufen am 30.11.2026)
+- QUA-LiS NRW, VERA-Übersicht: https://www.qua-lis.nrw.de/schulentwicklung/evaluationdiagnose/lernstandserhebungen/vera
+  (Durchführungszeitraum Schuljahr 26/27: 17.02.2027 – 10.03.2027)
+- QUA-LiS NRW, „Unterstützung für die aktuelle VERA-Durchführung“: https://www.qua-lis.nrw.de/node/2712
+  (Module Deutsch, Mathematik, Englisch/Französisch 2027; Entscheidung Papier oder Computer)
+- Weitere Fakten aus der Vorgabe des Auftraggebers (Ergebnisrückmeldung, Schuldatenblatt, Deutschförderung,
+  Übungstipp, Testdauer Fremdsprache Stand 2026).
+- Beispielaufgaben: https://www.iqb.hu-berlin.de/vera/aufgaben
+- Hinweis: https://www.schulministerium.nrw/lernstandserhebungen-vera-8 war beim Abruf nicht erreichbar (HTTP 404).
+
+Software
+- ffmpeg (LGPL/GPL), Python, Pillow (HPND), NumPy (BSD).
